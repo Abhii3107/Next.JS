@@ -2,16 +2,33 @@
 import { useQuery } from "@tanstack/react-query";
 import React from "react";
 import { getProducts } from "../services/api";
+import { error } from "console";
 
 const ApiTest = () => {
-  const { data } = useQuery({        //at leat we have to pass at least two data in it , here data is constructing , there is multiple data
+  const { data, isLoading, isError ,error } = useQuery({
+    //at leat we have to pass at least two data in it , here data is constructing , there is multiple data
     queryKey: ["posts"], //useState
-    queryFn: getProducts,//useEffect
+    queryFn: getProducts, //useEffect
+    // gcTime:1000, //garabge collector - 5s ke liye cache time mai rkhtha hai data ko - but we can mainpulate
+    // staleTime:10000, // itne time tk api hit nhi hogi iske bbad hogi ,
+    // refetchInterval:1000, // api hit hote rhegi each 1 sec pe automatic , bs tab na vchange ho ya page
+    // refetchIntervalInBackground:true //agr Tab change bhi hua to phir bhi hit hoti rhegi 
   });
-  return(
-    <main  >
-        {data?.map((item:any) => (
-        <div key={item.id} className="space-y-4 text-center flex  flex-col justify-center items-center rounded-2xl border my-2  ">
+
+  if (isLoading) {
+    return <div>Loading.....</div>;
+  }
+
+  if (isError) {
+    return <p> Error : {error.message || "Something went wrong"}</p>
+  }
+  return (
+    <main>
+      {data?.map((item: any) => (
+        <div
+          key={item.id}
+          className="space-y-4 text-center flex  flex-col justify-center items-center rounded-2xl border my-2  "
+        >
           <p>{item.id}</p>
           <h3>{item.title}</h3>
           <img src={item.image} width={100} />
@@ -25,7 +42,6 @@ const ApiTest = () => {
 };
 
 export default ApiTest;
-
 
 /*  old method
 "use client";
